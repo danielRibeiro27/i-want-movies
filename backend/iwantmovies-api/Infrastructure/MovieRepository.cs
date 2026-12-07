@@ -1,7 +1,7 @@
 using System.Text.Json;
 using IWantMovies.Api.Models;
 
-namespace IWantMovies.Api.Services;
+namespace IWantMovies.Api.Infrastructure;
 
 public class MovieRepository : IMovieRepository
 {

@@ -1,13 +1,11 @@
-using Elastic.Clients.Elasticsearch;
-using IWantMovies.Api.Models;
-using IWantMovies.Api.Services;
-using System.IO;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using System.Globalization;
 using System.Diagnostics;
-using Microsoft.Extensions.Options;
+using Elastic.Clients.Elasticsearch;
+using IWantMovies.Api.Models;
 using IWantMovies.Api.Options;
+using Microsoft.Extensions.Options;
+
+namespace IWantMovies.Api.Infrastructure;
 
 public class ElasticsearchService : IMovieRepository, IHostedService
 {

@@ -1,7 +1,7 @@
 using System.Globalization;
 using IWantMovies.Api.Models;
 
-namespace IWantMovies.Api.Services;
+namespace IWantMovies.Api.Infrastructure;
 
 public class MovieCsvRepository : IMovieRepository
 {

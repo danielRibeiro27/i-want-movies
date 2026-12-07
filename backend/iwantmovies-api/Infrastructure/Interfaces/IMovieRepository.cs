@@ -1,6 +1,6 @@
 using IWantMovies.Api.Models;
 
-namespace IWantMovies.Api.Services;
+namespace IWantMovies.Api.Infrastructure;
 
 public interface IMovieRepository
 {

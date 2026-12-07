@@ -1,4 +1,4 @@
-namespace IWantMovies.Api.Services;
+namespace IWantMovies.Api.Infrastructure;
 
 public interface IExecutionLogger
 {
