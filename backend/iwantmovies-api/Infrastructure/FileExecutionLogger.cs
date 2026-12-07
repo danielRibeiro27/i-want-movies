@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace IWantMovies.Api.Services;
+namespace IWantMovies.Api.Infrastructure;
 
 public class FileExecutionLogger : IExecutionLogger
 {

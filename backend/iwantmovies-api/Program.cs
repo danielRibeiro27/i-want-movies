@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using IWantMovies.Api.Services;
+using IWantMovies.Api.Infrastructure;
 using IWantMovies.Api.Options;
 using Elastic.Clients.Elasticsearch;
 using Microsoft.Extensions.Options;
@@ -20,22 +20,22 @@ builder.Services.AddSingleton(serviceProvider =>
     CreateElasticsearchClient(
         serviceProvider.GetRequiredService<IOptions<ElasticsearchOptions>>().Value));
 
-// builder.Services.AddSingleton<IMovieRepository, MovieCsvRepository>();
+builder.Services.AddSingleton<IMovieRepository, MovieCsvRepository>();
 
 //Share one instance between startup indexing and API repository requests.
-builder.Services.AddSingleton<ElasticsearchService>();
-builder.Services.AddSingleton<IMovieRepository>(serviceProvider =>
-    serviceProvider.GetRequiredService<ElasticsearchService>());
+// builder.Services.AddSingleton<ElasticsearchService>();
+// builder.Services.AddSingleton<IMovieRepository>(serviceProvider =>
+//     serviceProvider.GetRequiredService<ElasticsearchService>());
 
-//The host awaits indexing during startup before it begins serving requests.
-builder.Services.AddHostedService<ElasticsearchService>(serviceProvider =>
-    serviceProvider.GetRequiredService<ElasticsearchService>());
+// //The host awaits indexing during startup before it begins serving requests.
+// builder.Services.AddHostedService<ElasticsearchService>(serviceProvider =>
+//     serviceProvider.GetRequiredService<ElasticsearchService>());
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi(); //defaults to http://localhost:7176/openapi/v1.json
 }
 
 /////////////////////////////////////////////////////////////////////////////
