@@ -3,18 +3,18 @@ using IWantMovies.Api.Models;
 
 namespace IWantMovies.Api.Infrastructure;
 
-public class MovieCsvRepository : IMovieRepository
+public class MovieCsvInDiskRepository : IMovieRepository
 {
     private readonly string _movieDatasetPath = Environment.GetEnvironmentVariable("MOVIE_CSV_PATH")
         ?? "/local-data/movies.csv";
 
-    public MovieCsvRepository()
+    public MovieCsvInDiskRepository()
     {
         if (!File.Exists(_movieDatasetPath))
             throw new FileNotFoundException("Movie dataset not found.", _movieDatasetPath);
     }
 
-    private static Movie? ParseMovie(string line)
+    internal static Movie? ParseMovie(string line)
     {
         var fields = ParseCsvLine(line);
 
@@ -89,6 +89,16 @@ public class MovieCsvRepository : IMovieRepository
     }
 
     public Task<Movie?> SearchById(string id)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<List<Movie>> IMovieRepository.SearchByTitle(string title)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<List<Movie>> IMovieRepository.SearchByOverview(string overview)
     {
         throw new NotImplementedException();
     }

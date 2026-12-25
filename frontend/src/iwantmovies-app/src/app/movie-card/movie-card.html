@@ -1,0 +1,15 @@
+<article class="flex gap-4 p-2">
+  <div class="h-18 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-600">
+    @if (movie().posterUrl; as posterUrl) {
+      <img #poster class="h-full w-full object-cover" [src]="posterUrl" alt="" (error)="poster.hidden = true" />
+    }
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <h2 class="truncate text-base text-white">{{ movie().title }}</h2>
+    @if (movie().releaseDate; as releaseDate) {
+      <p class="text-sm text-neutral-400">{{ releaseDate | date: 'yyyy' }}</p>
+    }
+    <p class="truncate text-sm text-neutral-400">{{ movie().genres }}</p>
+  </div>
+</article>

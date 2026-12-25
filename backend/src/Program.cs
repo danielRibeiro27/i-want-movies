@@ -1,5 +1,6 @@
-using System.Diagnostics;
 using IWantMovies.Api.Infrastructure;
+using IWantMovies.Api.Interactors;
+using IWantMovies.Api.Presenters;
 using IWantMovies.Api.Options;
 using Elastic.Clients.Elasticsearch;
 using Microsoft.Extensions.Options;
@@ -13,14 +14,26 @@ builder.Services
     .AddOptions<ElasticsearchOptions>()
     .Bind(builder.Configuration.GetSection(ElasticsearchOptions.SectionName));
 
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins("http://localhost:4200")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 builder.Services.AddSingleton<IExecutionLogger, FileExecutionLogger>();
 builder.Services.AddSingleton(serviceProvider =>
     CreateElasticsearchClient(
         serviceProvider.GetRequiredService<IOptions<ElasticsearchOptions>>().Value));
 
-builder.Services.AddSingleton<IMovieRepository, MovieCsvRepository>();
+builder.Services.AddSingleton<IMovieRepository, MovieCsvInMemoryRepository>();
+
+builder.Services.AddScoped<ISearchByTitleInteractor, SearchByTitleInteractor>();
+builder.Services.AddScoped<ISearchByOverviewInteractor, SearchByOverviewInteractor>();
+builder.Services.AddScoped<ISearchByIdInteractor, SearchByIdInteractor>();
+builder.Services.AddScoped<ISearchByTitlePresenter, SearchByTitlePresenter>();
+builder.Services.AddScoped<ISearchByOverviewPresenter, SearchByOverviewPresenter>();
+builder.Services.AddScoped<ISearchByIdPresenter, SearchByIdPresenter>();
 
 //Share one instance between startup indexing and API repository requests.
 // builder.Services.AddSingleton<ElasticsearchService>();
@@ -40,47 +53,11 @@ if (app.Environment.IsDevelopment())
 
 /////////////////////////////////////////////////////////////////////////////
 
+app.UseCors();
+
 app.MapGet("/", () => "Hello World!");
 
-app.MapGet("/movies/search/title", async (string title, IMovieRepository repository, IExecutionLogger executionLogger) =>
-{
-    var stopwatch = Stopwatch.StartNew();
-
-    try
-    {
-        var results = (await repository.SearchByTitle(title)).ToList();
-        return Results.Ok(new { results, count = results.Count });
-    }
-    finally
-    {
-        stopwatch.Stop();
-        executionLogger.Log("movie-search", stopwatch.Elapsed);
-    }
-});
-
-app.MapGet("/movies/search/overview", async (string overview, IMovieRepository repository, IExecutionLogger executionLogger) =>
-{
-    var stopwatch = Stopwatch.StartNew();
-
-    try
-    {
-        var results = (await repository.SearchByOverview(overview)).ToList();
-        return Results.Ok(new { results, count = results.Count });
-    }
-    finally
-    {
-        stopwatch.Stop();
-        executionLogger.Log("movie-search-overview", stopwatch.Elapsed);
-    }
-});
-
-app.MapGet("/movies/search/id", async (string id, IMovieRepository repository) =>
-{
-
-    var result = (await repository.SearchById(id));
-    return Results.Ok(new { result });
-
-});
+app.MapControllers();
 
 app.Run();
 

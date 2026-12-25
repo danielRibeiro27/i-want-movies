@@ -1,0 +1,264 @@
+flowchart RL
+
+    %% CONTROLLERS
+    subgraph CONTROLLERS["CONTROLLERS — ASP.NET CORE"]
+        direction TB
+
+        VC["VisitorController"]
+        RUC["RegisteredUserController"]
+        AC["AuthenticationController"]
+    end
+
+    %% USE CASES / INTERACTORS
+    subgraph INTERACTORS["INTERACTORS — APPLICATION BUSINESS RULES"]
+        direction TB
+
+        subgraph SHARED_I["SHARED USE CASES"]
+            direction TB
+            UC002["UC-002 Search Movies by Filter"]
+            UC003["UC-003 View Popular Movies"]
+            UC004["UC-004 View Movie Details"]
+            UC005["UC-005 View Movie Reviews"]
+            UC009["UC-009 View Public Profile"]
+            UC010["UC-010 View Watchlist"]
+        end
+
+        subgraph VISITOR_I["VISITOR"]
+            direction TB
+            UC001G["Browse Generic Movies"]
+        end
+
+        subgraph REGISTERED_I["REGISTERED USER"]
+            direction TB
+            UC001P["Browse Personalized Movies"]
+            UC008["UC-008 View Own Profile"]
+            UC011["UC-011 Add Movie to Watchlist"]
+            UC012["UC-012 Remove Movie from Watchlist"]
+            UC013["UC-013 Update Own User Profile"]
+            UC014["UC-014 Mark as Favorite"]
+            UC015["UC-015 View Personal Reviews"]
+            UC016["UC-016 Create or Update Review"]
+            UC019["UC-019 Delete Review"]
+            UC020["UC-020 Create or Update Own Rating"]
+        end
+
+        subgraph AUTH_I["AUTHENTICATION"]
+            direction TB
+            UC006["UC-006 Register New Account"]
+            UC007["UC-007 Authenticate User"]
+            UC017["UC-017 Logout"]
+            UC018["UC-018 Retrieve / Refresh Token"]
+        end
+
+        UC001["UC-001 Browse Movies and Retrieve Available Movies<br/>(ABSTRACT USE CASE)"]
+
+        UC001 --> UC001G
+        UC001 --> UC001P
+    end
+
+    %% PRESENTERS
+    subgraph PRESENTERS["PRESENTERS — OUTPUT ADAPTERS"]
+        direction TB
+
+        subgraph SHARED_P["SHARED PRESENTERS"]
+            direction TB
+            P002["Search Movies Presenter"]
+            P003["Popular Movies Presenter"]
+            P004["Movie Details Presenter"]
+            P005["Movie Reviews Presenter"]
+            P009["Public Profile Presenter"]
+            P010["Watchlist Presenter"]
+        end
+
+        subgraph VISITOR_P["VISITOR PRESENTERS"]
+            direction TB
+            P001G["Generic Movie Discovery Presenter"]
+        end
+
+        subgraph REGISTERED_P["REGISTERED USER PRESENTERS"]
+            direction TB
+            P001P["Personalized Discovery Presenter"]
+            P008["Own Profile Presenter"]
+            P011["Add to Watchlist Presenter"]
+            P012["Remove from Watchlist Presenter"]
+            P013["Update Profile Presenter"]
+            P014["Favorite Presenter"]
+            P015["Personal Reviews Presenter"]
+            P016["Review Presenter"]
+            P019["Delete Review Presenter"]
+            P020["Rating Presenter"]
+        end
+
+        subgraph AUTH_P["AUTHENTICATION PRESENTERS"]
+            direction TB
+            P006["Registration Presenter"]
+            P007["Authentication Presenter"]
+            P017["Logout Presenter"]
+            P018["Token Presenter"]
+        end
+    end
+
+    %% DATA GATEWAYS
+    subgraph GATEWAYS["DATA GATEWAYS"]
+        direction TB
+        MG["Movie Data Gateway"]
+        UG["User Data Gateway"]
+        WG["Watchlist Data Gateway"]
+        RG["Rating Data Gateway"]
+        RVG["Review Data Gateway"]
+        FG["Favorite Data Gateway"]
+    end
+
+    %% DOMAIN ENTITIES
+    subgraph ENTITIES["DOMAIN ENTITIES"]
+        direction TB
+        ME["Movie"]
+        UE["User"]
+        WE["Watchlist"]
+        RE["Rating"]
+        RVE["Review"]
+        FE["Favorite"]
+    end
+
+    %% CONTROLLER TO INTERACTOR
+    %% VISITOR
+    VC --> UC001G
+    VC --> UC002
+    VC --> UC003
+    VC --> UC004
+    VC --> UC005
+    VC --> UC009
+    VC --> UC010
+
+    %% REGISTERED USER
+    RUC --> UC001P
+    RUC --> UC002
+    RUC --> UC003
+    RUC --> UC004
+    RUC --> UC005
+    RUC --> UC008
+    RUC --> UC009
+    RUC --> UC010
+    RUC --> UC011
+    RUC --> UC012
+    RUC --> UC013
+    RUC --> UC014
+    RUC --> UC015
+    RUC --> UC016
+    RUC --> UC019
+    RUC --> UC020
+
+    %% AUTHENTICATION
+    AC --> UC006
+    AC --> UC007
+    AC --> UC017
+    AC --> UC018
+
+    %% INTERACTOR TO GATEWAY
+    UC001G --> MG
+    UC001P --> MG
+    UC001P --> UG
+
+    UC002 --> MG
+    UC003 --> MG
+    UC004 --> MG
+    UC005 --> MG
+    UC005 --> RVG
+
+    UC009 --> UG
+    UC010 --> WG
+
+    UC008 --> UG
+    UC011 --> WG
+    UC012 --> WG
+    UC013 --> UG
+    UC014 --> FG
+    UC015 --> RVG
+    UC016 --> RVG
+    UC019 --> RVG
+    UC020 --> RG
+
+    UC006 --> UG
+    UC007 --> UG
+    UC017 --> UG
+    UC018 --> UG
+
+    %% GATEWAY TO ENTITY
+    MG --> ME
+    UG --> UE
+    WG --> WE
+    RG --> RE
+    RVG --> RVE
+    FG --> FE
+
+    %% INTERACTOR TO PRESENTER
+    UC001G -.-> P001G
+    UC001P -.-> P001P
+
+    UC002 -.-> P002
+    UC003 -.-> P003
+    UC004 -.-> P004
+    UC005 -.-> P005
+    UC009 -.-> P009
+    UC010 -.-> P010
+
+    UC008 -.-> P008
+    UC011 -.-> P011
+    UC012 -.-> P012
+    UC013 -.-> P013
+    UC014 -.-> P014
+    UC015 -.-> P015
+    UC016 -.-> P016
+    UC019 -.-> P019
+    UC020 -.-> P020
+
+    UC006 -.-> P006
+    UC007 -.-> P007
+    UC017 -.-> P017
+    UC018 -.-> P018
+
+    %% PRESENTER TO CONTROLLER
+    P001G -.-> VC
+
+    P002 -.-> VC
+    P003 -.-> VC
+    P004 -.-> VC
+    P005 -.-> VC
+    P009 -.-> VC
+    P010 -.-> VC
+
+    P001P -.-> RUC
+    P008 -.-> RUC
+    P011 -.-> RUC
+    P012 -.-> RUC
+    P013 -.-> RUC
+    P014 -.-> RUC
+    P015 -.-> RUC
+    P016 -.-> RUC
+    P019 -.-> RUC
+    P020 -.-> RUC
+
+    P002 -.-> RUC
+    P003 -.-> RUC
+    P004 -.-> RUC
+    P005 -.-> RUC
+    P009 -.-> RUC
+    P010 -.-> RUC
+
+    P006 -.-> AC
+    P007 -.-> AC
+    P017 -.-> AC
+    P018 -.-> AC
+
+    %% STYLING
+    classDef shared fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef visitor fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef registered fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef auth fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef abstract fill:#e5e7eb,stroke:#6b7280,color:#1f2937
+
+    class UC002,UC003,UC004,UC005,UC009,UC010,P002,P003,P004,P005,P009,P010 shared
+    class VC,UC001G,P001G visitor
+    class RUC,UC001P,UC008,UC011,UC012,UC013,UC014,UC015,UC016,UC019,UC020,P001P,P008,P011,P012,P013,P014,P015,P016,P019,P020 registered
+    class AC,UC006,UC007,UC017,UC018,P006,P007,P017,P018 auth
+    class UC001 abstract

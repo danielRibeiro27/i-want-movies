@@ -22,7 +22,7 @@ public class MovieRepository : IMovieRepository
         {
             _movies = new List<Movie>
             {
-                new() { Id = 1, Title = "The Matrix", ReleaseDate = new DateTime(1999, 1, 1), Genres = "Sci-Fi", Overview = string.Empty },
+                new() { Id = 1, Title = "The Matrix", ReleaseDate = new DateTime(1999, 1, 1), Genres = "Sci-Fi", Overview = "A computer hacker discovers that reality is a simulation and joins the fight against the machines." },
                 new() { Id = 2, Title = "Inception", ReleaseDate = new DateTime(2010, 1, 1), Genres = "Sci-Fi", Overview = string.Empty },
                 new() { Id = 3, Title = "The Godfather", ReleaseDate = new DateTime(1972, 1, 1), Genres = "Drama", Overview = string.Empty },
                 new() { Id = 4, Title = "Pulp Fiction", ReleaseDate = new DateTime(1994, 1, 1), Genres = "Crime", Overview = string.Empty }
@@ -30,23 +30,23 @@ public class MovieRepository : IMovieRepository
         }
     }
 
-    public Task<IEnumerable<Movie>> SearchByTitle(string title)
+    public Task<List<Movie>> SearchByTitle(string title)
     {
         if (string.IsNullOrWhiteSpace(title))
-            return Task.FromResult<IEnumerable<Movie>>(_movies);
+            return Task.FromResult(_movies);
 
-        IEnumerable<Movie> results = _movies
+        List<Movie> results = _movies
             .Where(movie => movie.Title.Contains(title, StringComparison.OrdinalIgnoreCase))
             .ToList();
         return Task.FromResult(results);
     }
 
-    public Task<IEnumerable<Movie>> SearchByOverview(string overview)
+    public Task<List<Movie>> SearchByOverview(string overview)
     {
         if (string.IsNullOrWhiteSpace(overview))
-            return Task.FromResult<IEnumerable<Movie>>(_movies);
+            return Task.FromResult(_movies);
 
-        IEnumerable<Movie> results = _movies
+        List<Movie> results = _movies
             .Where(movie => movie.Overview.Contains(overview, StringComparison.OrdinalIgnoreCase))
             .ToList();
         return Task.FromResult(results);
@@ -54,6 +54,9 @@ public class MovieRepository : IMovieRepository
 
     public Task<Movie?> SearchById(string id)
     {
-        throw new NotImplementedException();
+        if (!int.TryParse(id, out var movieId))
+            return Task.FromResult<Movie?>(null);
+
+        return Task.FromResult(_movies.FirstOrDefault(movie => movie.Id == movieId));
     }
 }
