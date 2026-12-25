@@ -268,6 +268,16 @@ public class ElasticsearchService : IMovieRepository, IHostedService
         return null;
     }
 
-#endregion
+    Task<List<Movie>> IMovieRepository.SearchByTitle(string title)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<List<Movie>> IMovieRepository.SearchByOverview(string overview)
+    {
+        throw new NotImplementedException();
+    }
+
+    #endregion
 
 }
