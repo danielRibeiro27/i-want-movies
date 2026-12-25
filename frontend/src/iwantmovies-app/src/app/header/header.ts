@@ -51,7 +51,7 @@ export class Header {
     const field = this.field();
     this.request = this.http
       .get<SearchResponse>(`http://localhost:7176/movies/search/${field}`, {
-        params: { [field]: text },
+        params: { [field]: text, pageNumber: 1, pageSize: this.maxItems },
       })
       .subscribe({
         next: ({ results }) => this.show(results.movies, false),

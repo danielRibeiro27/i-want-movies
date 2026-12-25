@@ -30,26 +30,30 @@ public class MovieRepository : IMovieRepository
         }
     }
 
-    public Task<List<Movie>> SearchByTitle(string title)
+    public Task<(List<Movie> Movies, int TotalCount)> SearchByTitle(string title, int pageNumber, int pageSize)
     {
-        if (string.IsNullOrWhiteSpace(title))
-            return Task.FromResult(_movies);
-
-        List<Movie> results = _movies
-            .Where(movie => movie.Title.Contains(title, StringComparison.OrdinalIgnoreCase))
+        var matches = _movies
+            .Where(movie => string.IsNullOrWhiteSpace(title) ||
+                movie.Title.Contains(title, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        return Task.FromResult(results);
+        var page = matches
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        return Task.FromResult((page, matches.Count));
     }
 
-    public Task<List<Movie>> SearchByOverview(string overview)
+    public Task<(List<Movie> Movies, int TotalCount)> SearchByOverview(string overview, int pageNumber, int pageSize)
     {
-        if (string.IsNullOrWhiteSpace(overview))
-            return Task.FromResult(_movies);
-
-        List<Movie> results = _movies
-            .Where(movie => movie.Overview.Contains(overview, StringComparison.OrdinalIgnoreCase))
+        var matches = _movies
+            .Where(movie => string.IsNullOrWhiteSpace(overview) ||
+                movie.Overview.Contains(overview, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        return Task.FromResult(results);
+        var page = matches
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        return Task.FromResult((page, matches.Count));
     }
 
     public Task<Movie?> SearchById(string id)

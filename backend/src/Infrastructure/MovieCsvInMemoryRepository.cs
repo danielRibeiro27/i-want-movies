@@ -23,18 +23,28 @@ public class MovieCsvInMemoryRepository : IMovieRepository
             .ToList();
     }
 
-    public Task<List<Movie>> SearchByTitle(string title)
+    public Task<(List<Movie> Movies, int TotalCount)> SearchByTitle(string title, int pageNumber, int pageSize)
     {
-        return Task.FromResult(_movies
+        var matches = _movies
             .Where(movie => movie.Title.Contains(title, StringComparison.OrdinalIgnoreCase))
-            .ToList());
+            .ToList();
+        var page = matches
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        return Task.FromResult((page, matches.Count));
     }
 
-    public Task<List<Movie>> SearchByOverview(string overview)
+    public Task<(List<Movie> Movies, int TotalCount)> SearchByOverview(string overview, int pageNumber, int pageSize)
     {
-        return Task.FromResult(_movies
+        var matches = _movies
             .Where(movie => movie.Overview.Contains(overview, StringComparison.OrdinalIgnoreCase))
-            .ToList());
+            .ToList();
+        var page = matches
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+        return Task.FromResult((page, matches.Count));
     }
 
     public Task<Movie?> SearchById(string id)

@@ -1,5 +1,4 @@
 using IWantMovies.Api.Infrastructure;
-using IWantMovies.Api.Models;
 
 namespace IWantMovies.Api.Interactors;
 
@@ -14,12 +13,12 @@ public class SearchByOverviewInteractor : ISearchByOverviewInteractor
         _presenter = presenter;
     }
 
-    public async Task<SearchByOverviewResponse> ExecuteAsync(string overview)
+    public async Task<SearchByOverviewResponse> ExecuteAsync(string overview, int pageNumber, int pageSize)
     {
         if (string.IsNullOrEmpty(overview))
             throw new ArgumentNullException(nameof(overview));
 
-        List<Movie> results = await _repository.SearchByOverview(overview);
-        return _presenter.Present(results);
+        var (movies, totalCount) = await _repository.SearchByOverview(overview, pageNumber, pageSize);
+        return _presenter.Present(movies, totalCount);
     }
 }          

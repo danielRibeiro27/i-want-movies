@@ -4,7 +4,7 @@ namespace IWantMovies.Api.Infrastructure;
 
 public interface IMovieRepository
 {
-    Task<List<Movie>> SearchByTitle(string title);
-    Task<List<Movie>> SearchByOverview(string overview);
+    Task<(List<Movie> Movies, int TotalCount)> SearchByTitle(string title, int pageNumber, int pageSize);
+    Task<(List<Movie> Movies, int TotalCount)> SearchByOverview(string overview, int pageNumber, int pageSize);
     Task<Movie?> SearchById(string id);
 }

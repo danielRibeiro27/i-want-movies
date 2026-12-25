@@ -237,26 +237,32 @@ public class ElasticsearchService : IMovieRepository, IHostedService
 
 #region Searchs
 
-    public async Task<IEnumerable<Movie>> SearchByTitle(string title)
+    public async Task<(List<Movie> Movies, int TotalCount)> SearchByTitle(string title, int pageNumber, int pageSize)
     {
         var response = await _client.SearchAsync<Movie>(search =>
             search.Indices(_indexName)
+            .From((pageNumber - 1) * pageSize)
+            .Size(pageSize)
+            .TrackTotalHits(new Elastic.Clients.Elasticsearch.Core.Search.TrackHits(true))
             .Query(q => q
                 .Match(m => m.Field(f => f.Title).Query(title))
             )
         );
-        return response.Documents;
+        return (response.Documents.ToList(), (int)response.Total);
     }
 
-    public async Task<IEnumerable<Movie>> SearchByOverview(string overview)
+    public async Task<(List<Movie> Movies, int TotalCount)> SearchByOverview(string overview, int pageNumber, int pageSize)
     {
         var response = await _client.SearchAsync<Movie>(search =>
             search.Indices(_indexName)
+            .From((pageNumber - 1) * pageSize)
+            .Size(pageSize)
+            .TrackTotalHits(new Elastic.Clients.Elasticsearch.Core.Search.TrackHits(true))
             .Query(q => q
                 .Match(m => m.Field(f => f.Overview).Query(overview))
             )
         );
-        return response.Documents;
+        return (response.Documents.ToList(), (int)response.Total);
     }
 
     public async Task<Movie?> SearchById(string id)
@@ -266,16 +272,6 @@ public class ElasticsearchService : IMovieRepository, IHostedService
             return response.Source;        
 
         return null;
-    }
-
-    Task<List<Movie>> IMovieRepository.SearchByTitle(string title)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<List<Movie>> IMovieRepository.SearchByOverview(string overview)
-    {
-        throw new NotImplementedException();
     }
 
     #endregion

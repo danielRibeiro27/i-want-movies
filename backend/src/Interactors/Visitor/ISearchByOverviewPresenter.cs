@@ -4,5 +4,5 @@ namespace IWantMovies.Api.Interactors;
 
 public interface ISearchByOverviewPresenter
 {
-    SearchByOverviewResponse Present(List<Movie> movies);
+    SearchByOverviewResponse Present(List<Movie> movies, int totalCount);
 }

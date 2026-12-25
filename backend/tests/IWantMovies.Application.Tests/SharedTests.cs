@@ -15,12 +15,12 @@ public class SharedTests
         var repository = new Mock<IMovieRepository>();
         var presenter = new Mock<ISearchByOverviewPresenter>();
 
-        repository.Setup(r => r.SearchByOverview("hacker")).ReturnsAsync(movies);
-        presenter.Setup(p => p.Present(movies))
+        repository.Setup(r => r.SearchByOverview("hacker", 1, 10)).ReturnsAsync((movies, movies.Count));
+        presenter.Setup(p => p.Present(movies, movies.Count))
             .Returns(new SearchByOverviewResponse { Movies = movies, TotalCount = movies.Count });
 
         var interactor = new SearchByOverviewInteractor(repository.Object, presenter.Object);
-        var result = await interactor.ExecuteAsync("hacker");
+        var result = await interactor.ExecuteAsync("hacker", 1, 10);
 
         Assert.IsNotNull(result);
     }
@@ -32,7 +32,7 @@ public class SharedTests
         var presenter = new Mock<ISearchByOverviewPresenter>();
         var interactor = new SearchByOverviewInteractor(repository.Object, presenter.Object);
 
-        await Assert.ThrowsAsync<ArgumentException>(() => interactor.ExecuteAsync(null!));
+        await Assert.ThrowsAsync<ArgumentException>(() => interactor.ExecuteAsync(null!, 1, 10));
     }
 
     [TestMethod]
@@ -42,6 +42,6 @@ public class SharedTests
         var presenter = new Mock<ISearchByOverviewPresenter>();
         var interactor = new SearchByOverviewInteractor(repository.Object, presenter.Object);
 
-        await Assert.ThrowsAsync<ArgumentException>(() => interactor.ExecuteAsync(string.Empty));
+        await Assert.ThrowsAsync<ArgumentException>(() => interactor.ExecuteAsync(string.Empty, 1, 10));
     }
 }

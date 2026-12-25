@@ -24,13 +24,13 @@ public class VisitorController : ControllerBase
 
     // UC-002 Search Movies by Filter
     [HttpGet("search/title")]
-    public async Task<IActionResult> SearchByTitle([FromQuery] string title)
+    public async Task<IActionResult> SearchByTitle([FromQuery] string title, [FromQuery] PaginationParams pagination)
     {
         var stopwatch = Stopwatch.StartNew();
 
         try
         {
-            var results = await searchByTitleInteractor.ExecuteAsync(title);
+            var results = await searchByTitleInteractor.ExecuteAsync(title, pagination.PageNumber, pagination.PageSize);
             return Ok(new { results });
         }
         finally
@@ -42,13 +42,13 @@ public class VisitorController : ControllerBase
 
     // UC-002 Search Movies by Filter
     [HttpGet("search/overview")]
-    public async Task<IActionResult> SearchByOverview([FromQuery] string overview)
+    public async Task<IActionResult> SearchByOverview([FromQuery] string overview, [FromQuery] PaginationParams pagination)
     {
         var stopwatch = Stopwatch.StartNew();
 
         try
         {
-            SearchByOverviewResponse results = (await searchByOverviewInteractor.ExecuteAsync(overview));
+            SearchByOverviewResponse results = (await searchByOverviewInteractor.ExecuteAsync(overview, pagination.PageNumber, pagination.PageSize));
             return Ok(new { results });
         }
         finally
