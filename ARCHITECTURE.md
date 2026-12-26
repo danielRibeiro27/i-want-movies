@@ -188,6 +188,12 @@ These are the minimal conceptual fields for each entity. They are not final data
 
 Do not store a plaintext password. `passwordHash` represents a securely hashed credential, not reversible encryption. Whether `Favorite` is a separate entity or a watchlist state remains an open modeling decision.
 
+### 6.1 Standarized Positional Values
+
+For positional values like from .CSV it should expect those fields and in the same exact order.
+
+"id,title,vote_average,vote_count,status,release_date,revenue,runtime,budget,imdb_id,original_language,original_title,overview,popularity,tagline,genres,production_companies,production_countries,spoken_languages,cast,director,director_of_photography,writers,producers,music_composer,imdb_rating,imdb_votes,poster_path,keywords,certification_us"
+
 ## 7. FOlder strucutre
 
 IMDB-Clone/
