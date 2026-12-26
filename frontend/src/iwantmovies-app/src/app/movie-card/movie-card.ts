@@ -1,15 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { Movie } from '../movie';
 
-export interface Movie {
-  id: number;
-  title: string;
-  releaseDate: string | null;
-  genres: string;
-  overview: string;
-  // Not returned by the API yet; the card shows a blank poster until it is.
-  posterUrl?: string | null;
-}
+const POSTER_BASE_URL = 'https://image.tmdb.org/t/p/w342';
 
 @Component({
   imports: [DatePipe],
@@ -18,4 +11,9 @@ export interface Movie {
 })
 export class MovieCard {
   readonly movie = input.required<Movie>();
+
+  protected readonly posterUrl = computed(() => {
+    const path = this.movie().posterPath;
+    return path ? `${POSTER_BASE_URL}${path}` : null;
+  });
 }

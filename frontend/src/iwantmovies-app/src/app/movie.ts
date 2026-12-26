@@ -4,4 +4,5 @@ export interface Movie {
   releaseDate: string | null;
   genres: string;
   overview: string;
+  posterPath: string | null;
 }

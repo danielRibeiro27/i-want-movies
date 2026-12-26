@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Movie, MovieCard } from '../movie-card/movie-card';
+import { Movie } from '../movie';
+import { MovieCard } from '../movie-card/movie-card';
 
 type SearchField = 'title' | 'overview';
 

@@ -31,7 +31,8 @@ public class MovieCsvInDiskRepository : IMovieRepository
             Title = fields[1],
             ReleaseDate = releaseDate,
             Genres = fields[15],
-            Overview = fields[12]
+            Overview = fields[12],
+            PosterPath = fields.Count > 27 ? fields[27] : null
         };
     }
 
