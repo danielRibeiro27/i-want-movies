@@ -1,5 +1,5 @@
 using System.Globalization;
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Infrastructure;
 
@@ -32,9 +32,29 @@ public class MovieCsvInDiskRepository : IMovieRepository
             ReleaseDate = releaseDate,
             Genres = fields[15],
             Overview = fields[12],
-            PosterPath = fields.Count > 27 ? fields[27] : null
+            PosterPath = fields.Count > 27 ? fields[27] : null,
+            Bio = ParseText(fields, 14),
+            Classification = ParseText(fields, 29),
+            LengthInMinutes = (int?)ParseNumber(fields, 7),
+            Tags = ParseList(fields, 28, '|'),
+            Directors = ParseList(fields, 20, ','),
+            Writers = ParseList(fields, 22, ','),
+            Rating = ParseNumber(fields, 25),
+            RatingCount = (int?)ParseNumber(fields, 26)
         };
     }
+
+    private static string? ParseText(List<string> fields, int index) =>
+        index < fields.Count && fields[index].Length > 0 ? fields[index] : null;
+
+    // The dataset uses 0 for unknown numbers.
+    private static double? ParseNumber(List<string> fields, int index) =>
+        double.TryParse(ParseText(fields, index), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && number > 0
+            ? number
+            : null;
+
+    private static List<string> ParseList(List<string> fields, int index, char separator) =>
+        [.. (ParseText(fields, index) ?? "").Split(separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
 
     private static List<string> ParseCsvLine(string line)
     {

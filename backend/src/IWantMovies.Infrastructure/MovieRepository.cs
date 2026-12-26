@@ -1,5 +1,5 @@
 using System.Text.Json;
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Infrastructure;
 

@@ -1,5 +1,5 @@
 using IWantMovies.Api.Interactors;
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Presenters;
 

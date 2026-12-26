@@ -1,4 +1,4 @@
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Interactors;
 

@@ -1,5 +1,5 @@
 using IWantMovies.Api.Infrastructure;
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Interactors;
 
@@ -20,6 +20,10 @@ public class SearchByIdInteractor : ISearchByIdInteractor
             throw new ArgumentNullException(nameof(id));
 
         Movie? result = await _repository.SearchById(id);
+
+        if(result == null)
+            throw new InvalidOperationException("Repository returned null movies list.");
+
         return _presenter.Present(result);
     }
 }

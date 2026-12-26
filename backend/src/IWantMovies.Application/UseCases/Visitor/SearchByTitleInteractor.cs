@@ -19,6 +19,10 @@ public class SearchByTitleInteractor : ISearchByTitleInteractor
             throw new ArgumentNullException(nameof(title));
 
         var (movies, totalCount) = await _repository.SearchByTitle(title, pageNumber, pageSize);
+
+        if(movies == null)
+            throw new InvalidOperationException("Repository returned null movies list.");
+
         return _presenter.Present(movies, totalCount);
     }
 }

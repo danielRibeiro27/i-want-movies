@@ -1,8 +1,8 @@
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 
 namespace IWantMovies.Api.Interactors;
 
-public class SearchByOverviewResponse
+public class SearchByTitleResponse
 {
     public required List<Movie> Movies { get; set; }
     public required int TotalCount { get; set; }

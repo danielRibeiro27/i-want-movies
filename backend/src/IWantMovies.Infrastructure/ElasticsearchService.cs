@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Diagnostics;
 using Elastic.Clients.Elasticsearch;
-using IWantMovies.Api.Models;
+using IWantMovies.Domain.Entities;
 using IWantMovies.Api.Options;
 using Microsoft.Extensions.Options;
 
