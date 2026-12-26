@@ -96,11 +96,13 @@ Use descriptive names in code. The original use-case diagram contains duplicate 
 | UC-012 | Remove Movie from Watchlist |
 | UC-016 | Create or Update Review |
 | UC-019 | Delete Review |
+| (no original ID) | View Own Movie Review |
 | UC-020 | Create or Update Own Rating |
 | UC-017 | Logout |
 | UC-018 | Retrieve / Refresh Token |
 | UC-019 (duplicate) | Update Own User Profile |
 | UC-020 (duplicate) | Mark as Favorite |
+| (no original ID) | Remove Favorite |
 
 ### 3.4 Notes
 
@@ -133,7 +135,7 @@ Shared use cases do not get duplicated Interactors or Presenters for each contro
 
 Data Gateway interfaces belong in the inner layer that needs them; concrete implementations belong in Infrastructure.
 
-These are conceptual boundaries, not a finalized database schema. A use case may depend on multiple gateways, and a gateway may expose multiple operations. Whether `Favorite` is a separate entity or part of `Watchlist` remains undecided. Do not assume database relationships, keys, constraints, or ORM mappings that have not been agreed.
+These are conceptual boundaries, not a finalized database schema. A use case may depend on multiple gateways, and a gateway may expose multiple operations. `Favorite` is a separate entity from `Watchlist`. Do not assume database relationships, keys, constraints, or ORM mappings that have not been agreed.
 
 
 ## 5. Use-case contracts
@@ -157,11 +159,13 @@ Define one input and one output contract for each concrete use case. Keep contra
 | Add Movie to Watchlist | `userId`, `movieId` | `watchlistEntryId` |
 | Remove Movie from Watchlist | `userId`, `movieId` | `success` |
 | View Watchlist | `userId`, `page`, `pageSize` | `movies`, `totalCount` |
-| Create or Update Review | `userId`, `movieId`, `content` | `reviewId` |
+| Create or Update Review | `userId`, `movieId`, `title`, `content`, `rating` | `reviewId` |
 | Delete Review | `userId`, `reviewId` | `success` |
+| View Own Movie Review | `userId`, `movieId` | `review` |
 | Create or Update Own Rating | `userId`, `movieId`, `value` | `ratingId` |
 | Update Own User Profile | `userId`, `name` | `profile` |
 | Mark as Favorite | `userId`, `movieId` | `favoriteId` |
+| Remove Favorite | `userId`, `movieId` | `success` |
 | Logout | `userId`, `refreshToken` | `success` |
 | Retrieve / Refresh Token | `refreshToken` | `accessToken`, `refreshToken` |
 | View Personal Reviews | `userId`, `page`, `pageSize` | `reviews`, `totalCount` |
@@ -171,7 +175,7 @@ Notes:
 - `filters`, `profile`, `movie`, `movies`, and `reviews` are contract types to be defined when their exact fields are needed. Do not expand them speculatively.
 - Token fields reflect the current use-case names only. Token format, refresh-token rotation, and logout semantics remain undecided.
 - `View Watchlist` and `View Personal Reviews` access rules remain unresolved as noted above.
-- `Mark as Favorite` assumes a distinct favorite identifier for now; its relationship to `Watchlist` remains undecided.
+- `Favorite` is independent of `Watchlist`: a movie can be a favorite without being in the watchlist.
 
 ## 6. Domain entity contracts
 
@@ -183,10 +187,23 @@ These are the minimal conceptual fields for each entity. They are not final data
 | `User` | `id`, `name`, `email`, `passwordHash` |
 | `Watchlist` | `id`, `userId`, `movieId`, `addedAt` |
 | `Rating` | `id`, `userId`, `movieId`, `value` |
-| `Review` | `id`, `userId`, `movieId`, `content`, `createdAt`, `updatedAt` |
+| `Review` | `id`, `userId`, `movieId`, `title`, `content`, `createdAt`, `updatedAt` |
 | `Favorite` | `id`, `userId`, `movieId`, `createdAt` |
 
-Do not store a plaintext password. `passwordHash` represents a securely hashed credential, not reversible encryption. Whether `Favorite` is a separate entity or a watchlist state remains an open modeling decision.
+Do not store a plaintext password. `passwordHash` represents a securely hashed credential, not reversible encryption.
+
+### 6.1 Standarized Positional Values
+
+For positional values like from .CSV it should expect those fields and in the same exact order.
+
+"id,title,vote_average,vote_count,status,release_date,revenue,runtime,budget,imdb_id,original_language,original_title,overview,popularity,tagline,genres,production_companies,production_countries,spoken_languages,cast,director,director_of_photography,writers,producers,music_composer,imdb_rating,imdb_votes,poster_path,keywords,certification_us"
+
+### 6.2 Reviews and ratings
+
+- A user has at most one `Review` and one `Rating` per movie.
+- `Rating.value` is a whole number from 1 to 10. `Review.title` has up to 100 characters and `Review.content` up to 5,000; both are required.
+- Create or Update Review saves the review and its rating together. Delete Review keeps the rating.
+- Each item in `reviews` has `id`, `userName`, `title`, `content`, `rating` (null when there is none), `createdAt` and `updatedAt`, newest first.
 
 ## 7. FOlder strucutre
 

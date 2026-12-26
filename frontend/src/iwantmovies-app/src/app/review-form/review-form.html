@@ -1,0 +1,90 @@
+<dialog
+  #dialog
+  class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-neutral-800 p-5 text-white shadow-xl backdrop:bg-black/70"
+  aria-labelledby="review-form-title"
+  (cancel)="sending() && $event.preventDefault()"
+  (close)="onClosed()"
+>
+  <form novalidate (submit)="save($event)">
+    <div class="flex items-center justify-between">
+      <h2 id="review-form-title" class="text-xl font-semibold">{{ saved() ? 'Edit your review' : 'Write a review' }}</h2>
+      <!-- Outside the fieldset, so the form can be closed while the review loads. -->
+      <button type="button" class="cursor-pointer rounded-full p-1 hover:bg-neutral-700 disabled:opacity-60" aria-label="Close" [disabled]="sending()" (click)="close()">
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <fieldset class="contents" [disabled]="loading() || sending()">
+      <div role="group" aria-labelledby="review-form-rating" class="mt-4">
+        <p id="review-form-rating" class="text-sm font-semibold">
+          Your rating <span class="font-normal text-neutral-400">{{ rating() || '-' }}/10</span>
+        </p>
+        <div class="mt-1 flex">
+          @for (score of scores; track score) {
+            <button
+              type="button"
+              class="flex-1 cursor-pointer py-1 hover:text-[#f5c518] disabled:cursor-default"
+              [class]="score <= rating() ? 'text-[#f5c518]' : 'text-neutral-500'"
+              [attr.aria-label]="score + ' out of 10'"
+              [attr.aria-pressed]="score === rating()"
+              (click)="rating.set(score)"
+            >
+              <svg class="mx-auto size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6z" /></svg>
+            </button>
+          }
+        </div>
+        @if (ratingError(); as message) {
+          <p class="mt-1 text-sm text-red-400" role="alert">{{ message }}</p>
+        }
+      </div>
+
+      <label class="mt-4 block text-sm font-semibold" for="review-form-headline">Title</label>
+      <input
+        id="review-form-headline"
+        class="mt-1 w-full rounded border border-neutral-600 bg-neutral-900 px-3 py-2"
+        [maxLength]="maxTitleLength"
+        [value]="title()"
+        [attr.aria-invalid]="!!titleError()"
+        (input)="title.set($any($event.target).value)"
+      />
+      @if (titleError(); as message) {
+        <p class="mt-1 text-sm text-red-400" role="alert">{{ message }}</p>
+      }
+
+      <label class="mt-4 block text-sm font-semibold" for="review-form-content">Review</label>
+      <textarea
+        id="review-form-content"
+        rows="6"
+        class="mt-1 block w-full rounded border border-neutral-600 bg-neutral-900 px-3 py-2"
+        [maxLength]="maxContentLength"
+        [value]="content()"
+        [attr.aria-invalid]="!!contentError()"
+        (input)="content.set($any($event.target).value)"
+      ></textarea>
+      @if (contentError(); as message) {
+        <p class="mt-1 text-sm text-red-400" role="alert">{{ message }}</p>
+      }
+
+      @if (error(); as message) {
+        <p class="mt-4 text-sm text-red-400" role="alert">{{ message }}</p>
+      }
+
+      @if (confirmingDelete() && saved(); as review) {
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <p class="mr-auto text-sm">Delete your review?</p>
+          <button type="button" class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold hover:bg-neutral-700" (click)="confirmingDelete.set(false)">Keep it</button>
+          <button type="button" class="cursor-pointer rounded-full bg-red-700 px-4 py-2 text-sm font-semibold hover:bg-red-800 disabled:opacity-60" (click)="delete(review.id)">Delete</button>
+        </div>
+      } @else {
+        <div class="mt-5 flex items-center gap-3">
+          @if (saved()) {
+            <button type="button" class="cursor-pointer rounded-full px-3 py-2 text-sm font-semibold text-red-400 hover:bg-neutral-700" (click)="confirmingDelete.set(true)">Delete</button>
+          }
+          <button type="submit" class="ml-auto cursor-pointer rounded-full bg-[#8a6a0c] px-5 py-2 text-sm font-semibold hover:bg-[#75590a] disabled:opacity-60">
+            {{ sending() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      }
+    </fieldset>
+  </form>
+</dialog>

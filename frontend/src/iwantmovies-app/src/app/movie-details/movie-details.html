@@ -1,0 +1,90 @@
+<main class="min-h-screen bg-neutral-900 text-white">
+  <div class="mx-auto max-w-2xl px-4 py-6">
+    <h1 class="text-3xl">{{ movie().title }}</h1>
+    <p class="mt-1 text-sm text-neutral-400">
+      {{ movie().year }} &nbsp;·&nbsp; {{ movie().classification }} &nbsp;·&nbsp; {{ movie().length }}
+    </p>
+
+    <button type="button" class="group relative mt-3 block aspect-video w-full cursor-pointer overflow-hidden rounded-xl bg-neutral-800">
+      @if (movie().trailerImageUrl; as url) {
+        <img class="h-full w-full object-cover" [src]="url" alt="" />
+      }
+      <span class="absolute inset-0 bg-linear-to-t from-black/90 via-transparent"></span>
+      <span class="absolute top-1/2 left-1/2 flex size-12 -translate-1/2 items-center justify-center rounded-full border-2 border-white bg-black/40 group-hover:bg-black/70">
+        <svg class="ml-0.5 size-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      </span>
+      <span class="absolute inset-x-0 bottom-4">Play trailer &nbsp;{{ movie().trailerLength }}</span>
+    </button>
+
+    <div class="mt-6 flex gap-4">
+      <div class="flex aspect-2/3 w-30 shrink-0 items-center justify-center self-start overflow-hidden rounded-xl bg-neutral-600 sm:w-40">
+        @if (movie().posterUrl; as url) {
+          <img class="h-full w-full object-cover" [src]="url" [alt]="movie().title + ' poster'" />
+        } @else {
+          <span class="text-sm text-neutral-300">Poster</span>
+        }
+      </div>
+
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1">
+          <ul #tags class="flex flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none]">
+            @for (tag of movie().tags; track tag) {
+              <li class="shrink-0 rounded-full border border-neutral-700 px-3 py-1 text-sm">{{ tag }}</li>
+            }
+          </ul>
+          <button type="button" class="shrink-0 cursor-pointer" aria-label="More tags" (click)="tags.scrollBy({ left: 160, behavior: 'smooth' })">
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+        <p id="movie-bio" class="mt-3 leading-6 text-neutral-200">{{ expanded() ? movie().overview : movie().bio }}</p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-neutral-700 py-2 text-sm font-semibold text-[#5799ef] hover:bg-neutral-800"
+      aria-controls="movie-bio"
+      [attr.aria-expanded]="expanded()"
+      (click)="expanded.set(!expanded())"
+    >
+      {{ expanded() ? 'Show less' : 'Read full overview' }}
+      <svg class="size-4 transition-transform" [class.rotate-180]="expanded()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+    </button>
+
+    <div class="flex items-center gap-5 py-6">
+      <p class="flex items-center gap-1">
+        <svg class="size-5 text-[#f5c518]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6z" /></svg>
+        <span><strong>{{ movie().rating }}</strong><span class="text-neutral-400">/10</span></span>
+        <span class="ml-1 text-sm text-neutral-400">{{ movie().ratingCount }}</span>
+      </p>
+      <button type="button" class="flex cursor-pointer items-center gap-1 rounded px-1 font-semibold text-[#5799ef] hover:bg-neutral-800">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6z" /></svg>
+        Rate
+      </button>
+      <app-favorite-button [movieId]="movie().id" />
+    </div>
+
+    <dl class="divide-y divide-neutral-800 border-y border-neutral-800">
+      <div class="flex flex-wrap gap-x-3 py-3">
+        <dt class="font-semibold">Directors</dt>
+        <dd class="text-[#5799ef]">{{ movie().directors.join(' · ') }}</dd>
+      </div>
+      <div class="flex flex-wrap gap-x-3 py-3">
+        <dt class="font-semibold">Writers</dt>
+        <dd class="text-[#5799ef]">{{ movie().writers.join(' · ') }}</dd>
+      </div>
+      <div class="py-3">
+        <dt class="font-semibold">Stars</dt>
+        <dd class="text-[#5799ef]">{{ movie().stars.join(' · ') }}</dd>
+      </div>
+    </dl>
+
+    <app-watchlist-button class="mt-6 block" [movieId]="movie().id" [count]="movie().watchlistCount" />
+
+    <button type="button" class="mt-5 cursor-pointer rounded px-1 text-[#5799ef] hover:bg-neutral-800">
+      <strong>{{ reviewCount() ?? '--' }}</strong> <span class="text-sm"> User reviews</span>
+    </button>
+
+    <app-user-reviews class="mt-10 block" (countChange)="reviewCount.set($event)" [movieId]="movie().id" [rating]="movie().rating" [ratingCount]="movie().ratingCount" />
+  </div>
+</main>

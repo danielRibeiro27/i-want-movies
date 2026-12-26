@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Movie, MovieCard } from '../movie-card/movie-card';
+import { Movie } from '../movie';
+import { MovieCard } from '../movie-card/movie-card';
 
 type SearchField = 'title' | 'overview';
 
@@ -51,7 +52,7 @@ export class Header {
     const field = this.field();
     this.request = this.http
       .get<SearchResponse>(`http://localhost:7176/movies/search/${field}`, {
-        params: { [field]: text },
+        params: { [field]: text, pageNumber: 1, pageSize: this.maxItems },
       })
       .subscribe({
         next: ({ results }) => this.show(results.movies, false),

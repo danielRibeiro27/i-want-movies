@@ -1,0 +1,6 @@
+<button type="button" (click)="openReview()" class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm font-semibold text-[#5799ef] hover:bg-neutral-800">
+  <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+  Review
+</button>
+
+<app-review-form [movieId]="movieId()" (changed)="changed.emit($event)" />
