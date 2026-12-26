@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Movie } from '../movie';
 import { MovieCard } from '../movie-card/movie-card';
@@ -11,7 +12,7 @@ interface SearchResponse {
 }
 
 @Component({
-  imports: [MovieCard],
+  imports: [MovieCard, RouterLink],
   selector: 'app-header',
   styleUrl: './header.css',
   templateUrl: './header.html',

@@ -64,6 +64,8 @@ builder.Services.AddScoped<IViewMovieReviewsOutputPort, ViewMovieReviewsPresente
 builder.Services.AddScoped<IViewOwnMovieReviewOutputPort, ViewOwnMovieReviewPresenter>();
 builder.Services.AddScoped<ICreateOrUpdateReviewOutputPort, CreateOrUpdateReviewPresenter>();
 builder.Services.AddScoped<IDeleteReviewOutputPort, DeleteReviewPresenter>();
+builder.Services.AddScoped<IViewRandomMoviesInteractor, ViewRandomMoviesInteractor>();
+builder.Services.AddScoped<IViewRandomMoviesOutputPort, ViewRandomMoviesPresenter>();
 
 builder.Services.AddScoped<IWatchlistDataGateway, WatchlistDataGateway>();
 builder.Services.AddScoped<IFavoriteDataGateway, FavoriteDataGateway>();
