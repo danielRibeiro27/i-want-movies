@@ -1,4 +1,4 @@
-<article class="flex gap-4 p-2">
+<article class="flex cursor-pointer gap-4 p-2" (click)="openDetails()">
   <div class="h-18 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-600">
     @if (posterUrl(); as url) {
       <img #poster class="h-full w-full object-cover" [src]="url" alt="" (error)="poster.hidden = true" />

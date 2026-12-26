@@ -1,0 +1,8 @@
+<button type="button" (click)="toggleWatchlist()" class="flex w-full cursor-pointer items-center gap-2 rounded-full border-2 border-neutral-200 bg-[#8a6a0c] px-4 py-2 text-left hover:bg-[#75590a]">
+  <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg>
+  <span>
+    <span class="block text-sm font-semibold">Add to Watchlist</span>
+    <span class="block text-xs">Added by {{ count() }} users</span>
+  </span>
+  <svg class="ml-auto h-9 w-11 border-l border-black/20 pl-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+</button>
