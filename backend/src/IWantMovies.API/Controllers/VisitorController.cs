@@ -12,13 +12,15 @@ public class VisitorController : ControllerBase
     private readonly ISearchByTitleInteractor searchByTitleInteractor;
     private readonly ISearchByOverviewInteractor searchByOverviewInteractor;
     private readonly ISearchByIdInteractor searchByIdInteractor;
+    private readonly IViewMovieReviewsInteractor viewMovieReviewsInteractor;
     private readonly IExecutionLogger _executionLogger;
 
-    public VisitorController(ISearchByTitleInteractor searchByTitleInteractor, ISearchByOverviewInteractor searchByOverviewInteractor, ISearchByIdInteractor searchByIdInteractor, IExecutionLogger executionLogger)
+    public VisitorController(ISearchByTitleInteractor searchByTitleInteractor, ISearchByOverviewInteractor searchByOverviewInteractor, ISearchByIdInteractor searchByIdInteractor, IViewMovieReviewsInteractor viewMovieReviewsInteractor, IExecutionLogger executionLogger)
     {
         this.searchByTitleInteractor = searchByTitleInteractor;
         this.searchByOverviewInteractor = searchByOverviewInteractor;
         this.searchByIdInteractor = searchByIdInteractor;
+        this.viewMovieReviewsInteractor = viewMovieReviewsInteractor;
         _executionLogger = executionLogger;
     }
 
@@ -64,5 +66,13 @@ public class VisitorController : ControllerBase
     {
         var result = await searchByIdInteractor.ExecuteAsync(id);
         return Ok(new { result });
+    }
+
+    // UC-005 View Movie Reviews
+    [HttpGet("{movieId:int}/reviews")]
+    public async Task<IActionResult> ViewMovieReviews(int movieId, [FromQuery] PaginationParams pagination)
+    {
+        var results = await viewMovieReviewsInteractor.ExecuteAsync(new(movieId, pagination.PageNumber, pagination.PageSize));
+        return results is null ? NotFound() : Ok(new { results });
     }
 }

@@ -2,10 +2,11 @@
   <div class="flex items-center justify-between">
     <h2 id="user-reviews-title" class="flex items-center gap-2 border-l-4 border-[#f5c518] pl-2 text-xl font-semibold">
       User reviews
-      <span class="text-sm font-normal text-neutral-400">{{ reviewCount }}</span>
+      <span class="text-sm font-normal text-neutral-400">{{ totalCount() ?? '--' }}</span>
     </h2>
-    <app-review-button [movieId]="movieId()" />
+    <app-review-button [movieId]="movieId()" (changed)="reload($event)" />
   </div>
+  <p class="text-sm text-green-400" role="status">{{ message() }}</p>
 
   <div class="mt-5 flex items-end gap-6">
     <div class="shrink-0 text-center">
@@ -42,27 +43,48 @@
 
   <h3 class="mt-6 text-lg font-semibold text-neutral-200">Featured reviews</h3>
   <div class="relative mt-3">
-    <ul #list class="flex snap-x gap-3 overflow-x-auto [scrollbar-width:none]">
-      @for (review of reviews; track review.author) {
+    <ul #list class="flex snap-x items-start gap-3 overflow-x-auto [scrollbar-width:none]">
+      @for (review of reviews(); track review.id) {
         <li class="w-[85%] shrink-0 snap-start rounded-lg bg-neutral-800 p-4 shadow">
           <p class="flex items-center gap-2 text-sm">
-            <span class="flex size-6 items-center justify-center rounded-full bg-neutral-600 text-xs uppercase" aria-hidden="true">{{ review.author[0] }}</span>
-            <span class="font-semibold text-[#5799ef]">{{ review.author }}</span>
+            <span class="flex size-6 items-center justify-center rounded-full bg-neutral-600 text-xs uppercase" aria-hidden="true">{{ review.userName[0] }}</span>
+            <span class="font-semibold text-[#5799ef]">{{ review.userName }}</span>
             <svg class="size-4 text-[#f5c518]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8l-6.3 3.6 1.5-7.1L1.8 9.4 9 8.6z" /></svg>
-            <span class="text-base text-neutral-400">{{ review.rating }}</span>
+            <span class="text-base text-neutral-400">{{ review.rating ?? '-' }}</span>
+            <span class="ml-auto text-neutral-400">{{ review.createdAt | date: 'mediumDate' }}</span>
           </p>
-          <h4 class="mt-3 font-semibold text-neutral-200">{{ review.title }}</h4>
-          <p class="mt-2 line-clamp-3 leading-6 text-neutral-300">{{ review.text }}</p>
+          <h4 class="mt-3 font-semibold wrap-break-word text-neutral-200">{{ review.title }}</h4>
+          <p class="mt-2 leading-6 wrap-break-word whitespace-pre-line text-neutral-300" [class.line-clamp-3]="!expandedIds().has(review.id)">{{ review.content }}</p>
+          @if (isLong(review.content)) {
+            <button type="button" class="mt-2 cursor-pointer text-sm font-semibold text-[#5799ef]" [attr.aria-expanded]="expandedIds().has(review.id)" (click)="toggle(review.id)">
+              {{ expandedIds().has(review.id) ? 'Show less' : 'Read more' }}
+            </button>
+          }
         </li>
       }
     </ul>
-    <button
-      type="button"
-      class="absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer rounded-l border border-neutral-700 bg-neutral-900/80 px-2 py-4"
-      aria-label="Next review"
-      (click)="list.scrollBy({ left: list.clientWidth * 0.85, behavior: 'smooth' })"
-    >
-      <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-    </button>
+    @if (reviews().length > 1) {
+      <button
+        type="button"
+        class="absolute top-1/2 right-0 -translate-y-1/2 cursor-pointer rounded-l border border-neutral-700 bg-neutral-900/80 px-2 py-4"
+        aria-label="Next review"
+        (click)="list.scrollBy({ left: list.clientWidth * 0.85, behavior: 'smooth' })"
+      >
+        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </button>
+    }
   </div>
+
+  @if (failed()) {
+    <p class="mt-3 text-neutral-300">The reviews could not be loaded. Please try again.</p>
+  } @else if (loading()) {
+    <p class="mt-3 text-neutral-400">Loading reviews…</p>
+  } @else if (totalCount() === 0) {
+    <p class="mt-3 text-neutral-300">No reviews yet. Be the first to write one.</p>
+  }
+  @if (!loading() && (failed() || reviews().length < (totalCount() ?? 0))) {
+    <button type="button" class="mt-4 w-full cursor-pointer rounded-full border border-neutral-700 py-2 text-sm font-semibold text-[#5799ef] hover:bg-neutral-800" (click)="loadNextPage()">
+      {{ failed() ? 'Try again' : 'Show more reviews' }}
+    </button>
+  }
 </section>

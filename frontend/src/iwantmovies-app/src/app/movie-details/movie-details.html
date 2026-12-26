@@ -82,9 +82,9 @@
     <app-watchlist-button class="mt-6 block" [movieId]="movie().id" [count]="movie().watchlistCount" />
 
     <button type="button" class="mt-5 cursor-pointer rounded px-1 text-[#5799ef] hover:bg-neutral-800">
-      <strong>{{ movie().reviewCount }}</strong> <span class="text-sm"> User reviews</span>
+      <strong>{{ reviewCount() ?? '--' }}</strong> <span class="text-sm"> User reviews</span>
     </button>
 
-    <app-user-reviews class="mt-10 block" [movieId]="movie().id" [rating]="movie().rating" [ratingCount]="movie().ratingCount" />
+    <app-user-reviews class="mt-10 block" (countChange)="reviewCount.set($event)" [movieId]="movie().id" [rating]="movie().rating" [ratingCount]="movie().ratingCount" />
   </div>
 </main>

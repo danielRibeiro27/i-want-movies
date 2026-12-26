@@ -71,4 +71,33 @@ public class SharedTests
 
         await Assert.ThrowsAsync<ArgumentNullException>(() => interactor.ExecuteAsync(id!));
     }
+
+    [TestMethod]
+    public async Task ViewMovieReviews_ValidMovie_ReturnsReviews()
+    {
+        var movies = new Mock<IMovieRepository>();
+        var reviews = new Mock<IReviewDataGateway>();
+        var ratings = new Mock<IRatingDataGateway>();
+        movies.Setup(m => m.SearchById("603")).ReturnsAsync(new Movie { Id = 603, Title = "The Matrix", Genres = "", Overview = "" });
+        reviews.Setup(r => r.GetByMovie(603, 1, 10)).ReturnsAsync(([new Review { Title = "Title", Content = "Content" }], 1));
+        ratings.Setup(r => r.GetByMovieAndUsers(603, It.IsAny<IReadOnlyCollection<int>>())).ReturnsAsync([]);
+
+        var interactor = new ViewMovieReviewsInteractor(movies.Object, reviews.Object, ratings.Object, new ViewMovieReviewsPresenter());
+        var result = await interactor.ExecuteAsync(new(603, 1, 10));
+
+        Assert.HasCount(1, result!.Reviews);
+    }
+
+    [TestMethod]
+    public async Task ViewMovieReviews_UnknownMovie_ReturnsNull()
+    {
+        var movies = new Mock<IMovieRepository>();
+        movies.Setup(m => m.SearchById(It.IsAny<string>())).ReturnsAsync((Movie?)null);
+
+        var interactor = new ViewMovieReviewsInteractor(
+            movies.Object, new Mock<IReviewDataGateway>().Object, new Mock<IRatingDataGateway>().Object, new ViewMovieReviewsPresenter());
+        var result = await interactor.ExecuteAsync(new(999, 1, 10));
+
+        Assert.IsNull(result);
+    }
 }

@@ -34,7 +34,6 @@ const PLACEHOLDERS = {
   writers: ['Writer 1', 'Writer 2'],
   stars: ['Star 1', 'Star 2', 'Star 3'],
   watchlistCount: MISSING,
-  reviewCount: MISSING,
 };
 
 @Component({
@@ -47,6 +46,7 @@ export class MovieDetails {
   private readonly loaded = signal<Movie | null>(null);
 
   protected readonly expanded = signal(false);
+  protected readonly reviewCount = signal<number | null>(null);
 
   protected readonly movie = computed(() => {
     const movie = this.loaded();
