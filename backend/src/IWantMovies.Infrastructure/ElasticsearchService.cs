@@ -265,6 +265,8 @@ public class ElasticsearchService : IMovieRepository, IHostedService
         return (response.Documents.ToList(), (int)response.Total);
     }
 
+    public Task<List<Movie>> GetRandom(int count) => throw new NotImplementedException();
+
     public async Task<Movie?> SearchById(string id)
     {
         var response = await _client.GetAsync<Movie>(id, m => m.Index(_indexName));

@@ -121,6 +121,19 @@ public class MovieCsvInDiskRepository : IMovieRepository
         return (page, matches.Count);
     }
 
+    public async Task<List<Movie>> GetRandom(int count)
+    {
+        var lines = await File.ReadAllLinesAsync(_movieDatasetPath);
+        return lines
+            .Skip(1)
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Select(ParseMovie)
+            .OfType<Movie>()
+            .OrderBy(_ => Random.Shared.Next())
+            .Take(count)
+            .ToList();
+    }
+
     public Task<Movie?> SearchById(string id)
     {
         throw new NotImplementedException();

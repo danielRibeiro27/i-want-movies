@@ -1,6 +1,6 @@
 <header class="bg-neutral-900 text-white">
   <div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-6">
-    <h1 class="text-xl font-bold">IWantMovies</h1>
+    <h1 class="text-xl font-bold"><a routerLink="/" class="cursor-pointer">IWantMovies</a></h1>
 
     <div class="relative w-full sm:flex-1">
       <div class="flex overflow-hidden rounded bg-white text-neutral-900 focus-within:ring-2 focus-within:ring-sky-400">
@@ -35,5 +35,31 @@
         </div>
       }
     </div>
+    <div class="shrink-0">
+      @if (userName) {
+        <div class="group relative">
+          <button type="button" class="flex cursor-pointer items-center gap-2 rounded px-3 py-2 font-semibold hover:bg-neutral-800">
+            <svg class="size-7 text-sky-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm0 13.2a7.2 7.2 0 0 1-6-3.2c.03-2 4-3.1 6-3.1s5.97 1.1 6 3.1a7.2 7.2 0 0 1-6 3.2z" /></svg>
+            {{ userName }}
+          </button>
+          <ul class="absolute right-0 z-20 hidden w-64 rounded bg-neutral-900 py-2 shadow-xl group-focus-within:block group-hover:block">
+            @for (item of accountMenu; track item) {
+              <li>
+                @if (isEnabled(item)) {
+                  <!-- Placeholder link: the profile and sign-out pages do not exist yet. -->
+                  <a href="#" class="block px-5 py-2 hover:bg-neutral-800">{{ item }}</a>
+                } @else {
+                  <span class="block cursor-not-allowed px-5 py-2 text-neutral-500" aria-disabled="true">{{ item }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <!-- Placeholder link: the registration page does not exist yet. -->
+        <a href="#" class="rounded-full bg-[#f5c518] px-4 py-2 font-semibold text-neutral-900 hover:bg-[#e0b015]">Register</a>
+      }
+    </div>
+
   </div>
 </header>

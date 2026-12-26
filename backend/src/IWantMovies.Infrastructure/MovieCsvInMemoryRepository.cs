@@ -47,6 +47,9 @@ public class MovieCsvInMemoryRepository : IMovieRepository
         return Task.FromResult((page, matches.Count));
     }
 
+    public Task<List<Movie>> GetRandom(int count) =>
+        Task.FromResult(_movies.OrderBy(_ => Random.Shared.Next()).Take(count).ToList());
+
     public Task<Movie?> SearchById(string id)
     {
         if (!int.TryParse(id, out var movieId))

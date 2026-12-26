@@ -13,14 +13,16 @@ public class VisitorController : ControllerBase
     private readonly ISearchByOverviewInteractor searchByOverviewInteractor;
     private readonly ISearchByIdInteractor searchByIdInteractor;
     private readonly IViewMovieReviewsInteractor viewMovieReviewsInteractor;
+    private readonly IViewRandomMoviesInteractor viewRandomMoviesInteractor;
     private readonly IExecutionLogger _executionLogger;
 
-    public VisitorController(ISearchByTitleInteractor searchByTitleInteractor, ISearchByOverviewInteractor searchByOverviewInteractor, ISearchByIdInteractor searchByIdInteractor, IViewMovieReviewsInteractor viewMovieReviewsInteractor, IExecutionLogger executionLogger)
+    public VisitorController(ISearchByTitleInteractor searchByTitleInteractor, ISearchByOverviewInteractor searchByOverviewInteractor, ISearchByIdInteractor searchByIdInteractor, IViewMovieReviewsInteractor viewMovieReviewsInteractor, IViewRandomMoviesInteractor viewRandomMoviesInteractor, IExecutionLogger executionLogger)
     {
         this.searchByTitleInteractor = searchByTitleInteractor;
         this.searchByOverviewInteractor = searchByOverviewInteractor;
         this.searchByIdInteractor = searchByIdInteractor;
         this.viewMovieReviewsInteractor = viewMovieReviewsInteractor;
+        this.viewRandomMoviesInteractor = viewRandomMoviesInteractor;
         _executionLogger = executionLogger;
     }
 
@@ -74,5 +76,13 @@ public class VisitorController : ControllerBase
     {
         var results = await viewMovieReviewsInteractor.ExecuteAsync(new(movieId, pagination.PageNumber, pagination.PageSize));
         return results is null ? NotFound() : Ok(new { results });
+    }
+
+    // View Random Movies (homepage)
+    [HttpGet("random")]
+    public async Task<IActionResult> ViewRandomMovies([FromQuery] int count)
+    {
+        var results = await viewRandomMoviesInteractor.ExecuteAsync(new(count));
+        return Ok(new { results });
     }
 }

@@ -69,6 +69,7 @@ Use descriptive names in code. The original use-case diagram contains duplicate 
 | UC-002 specialization | Search Movies by ID |
 | UC-003 | View Popular Movies Ordered by Popularity |
 | UC-004 | View Movie Details |
+| (no original ID) | View Random Movies |
 | UC-005 | View Movie Reviews |
 | UC-009 | View Public Profile |
 | UC-010 | View Watchlist |
@@ -152,6 +153,7 @@ Define one input and one output contract for each concrete use case. Keep contra
 | View Popular Movies Ordered by Popularity | `page`, `pageSize` | `movies`, `totalCount` |
 | View Movie Details | `movieId` | `movie` |
 | View Movie Reviews | `movieId`, `page`, `pageSize` | `reviews`, `totalCount` |
+| View Random Movies | `count` | `movies` |
 | Register New Account | `name`, `email`, `password` | `userId` |
 | Authenticate User | `email`, `password` | `accessToken`, `refreshToken` |
 | View Own Profile | `userId` | `profile` |
